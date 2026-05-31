@@ -1,0 +1,35 @@
+version: "3.8"
+services:
+  backend:
+    build: ./backend
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    # With profile `personaplex-stub`, set PERSONAPLEX_HOST=personaplex-tcp-stub and
+    # PERSONAPLEX_READINESS_MODE=tcp in .env (WS readiness will fail against the TCP-only stub).
+  dashboard:
+    build: ./dashboard
+    ports:
+      - "3000:3000"
+
+  # Binds :8998 and accepts TCP connections (no WebSocket, no GPU). For compose-only checks of
+  # /health/ready?mode→use PERSONAPLEX_READINESS_MODE=tcp. Replace with a real PersonaPlex build
+  # (github.com/NVIDIA/personaplex) when you have a GPU; use a different host port if 8998 conflicts.
+  personaplex-tcp-stub:
+    profiles: ["personaplex-stub"]
+    image: python:3.11-alpine
+    command:
+      - python
+      - -c
+      - |
+        import socket
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        s.bind(("0.0.0.0", 8998))
+        s.listen(8)
+        while True:
+            c, a = s.accept()
+            c.close()
+    ports:
+      - "8998:8998"

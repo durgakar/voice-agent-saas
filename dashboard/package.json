@@ -1,0 +1,7 @@
+{
+  "name": "dashboard",
+  "scripts": {
+    "build": "echo build",
+    "start": "echo start"
+  }
+}

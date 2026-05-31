@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voice Agent SaaS</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
+    code { background: #f4f4f5; padding: 0.15rem 0.35rem; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Voice Agent SaaS</h1>
+  <p>Dashboard placeholder. API: <code id="api">/api</code></p>
+  <pre id="out">Loading…</pre>
+  <script>
+    const api = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+      ? 'http://localhost:8000/'
+      : '/api/';
+    document.getElementById('api').textContent = api;
+    fetch(api.replace(/\/$/, '') + (api.endsWith('/') ? '' : '/')).then(r => r.json()).then(j => {
+      document.getElementById('out').textContent = JSON.stringify(j, null, 2);
+    }).catch(e => {
+      document.getElementById('out').textContent = 'Could not reach API: ' + e;
+    });
+  </script>
+</body>
+</html>
