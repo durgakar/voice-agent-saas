@@ -3,26 +3,70 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Voice Agent SaaS</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
-    code { background: #f4f4f5; padding: 0.15rem 0.35rem; border-radius: 4px; }
-  </style>
+  <title>Voice Agent SaaS — Dealership Dashboard</title>
+  <meta name="application-name" content="Voice Agent SaaS" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <h1>Voice Agent SaaS</h1>
-  <p>Dashboard placeholder. API: <code id="api">/api</code></p>
-  <pre id="out">Loading…</pre>
-  <script>
-    const api = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
-      ? 'http://localhost:8000/'
-      : '/api/';
-    document.getElementById('api').textContent = api;
-    fetch(api.replace(/\/$/, '') + (api.endsWith('/') ? '' : '/')).then(r => r.json()).then(j => {
-      document.getElementById('out').textContent = JSON.stringify(j, null, 2);
-    }).catch(e => {
-      document.getElementById('out').textContent = 'Could not reach API: ' + e;
-    });
-  </script>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">Voice Agent <span>SaaS</span></div>
+      <div class="nav-item" style="font-size:0.7rem;color:var(--muted);padding:0 0.75rem;">Dealership voice platform</div>
+      <div class="nav-item active">Overview</div>
+      <div class="nav-item">Dealership agents</div>
+      <div class="nav-item">Knowledge base</div>
+      <div class="nav-item">Call logs</div>
+    </aside>
+
+    <main class="main">
+      <div class="header">
+        <div>
+          <h1>Operations dashboard</h1>
+          <p>Twilio voice · NVIDIA PersonaPlex · dealership RAG</p>
+          <p class="loading" id="last-updated">Loading…</p>
+          <p class="loading" id="load-error" style="color: var(--bad);"></p>
+        </div>
+        <button class="refresh-btn" id="refresh" type="button">↻ Refresh</button>
+      </div>
+
+      <div class="cards" id="cards">
+        <div class="card"><div class="card-label">Loading</div><div class="card-value">…</div></div>
+      </div>
+
+      <div class="grid-2">
+        <section class="panel">
+          <h2>Add dealership knowledge</h2>
+          <p style="color: var(--muted); font-size: 0.85rem; margin-bottom: 0.75rem;">
+            Text is chunked and injected into the PersonaPlex persona prompt at call start.
+          </p>
+          <textarea id="kb-text" placeholder="Example: We are open Mon–Sat 9–6. Oil changes from $49. Test drives available on new cars."></textarea>
+          <div class="field-label">Document ID</div>
+          <input type="text" id="kb-doc-id" value="dealership" placeholder="dealership" />
+          <div class="actions">
+            <button class="btn btn-primary" id="ingest-btn" type="button">Ingest knowledge</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>System configuration</h2>
+          <ul class="meta-list" id="meta">
+            <li><span class="k">Loading…</span><span></span></li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="panel">
+        <h2>Architecture</h2>
+        <p style="color: var(--muted); font-size: 0.9rem;">
+          Caller → Twilio Media Streams → this API (<code>/twilio/media</code>) →
+          NVIDIA PersonaPlex (<code>moshi.server</code>) with RAG-enriched persona prompts.
+          Phone calls require <strong>PUBLIC_BASE_URL</strong> and a running PersonaPlex GPU server.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
 </body>
 </html>

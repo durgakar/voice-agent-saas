@@ -33,7 +33,7 @@ class Settings(BaseSettings):
         " You work for our dealership voice assistant. "
         "Be concise, friendly, and helpful. "
     )
-    personaplex_rag_seed_query: str = "hours service pricing inventory"
+    personaplex_rag_seed_query: str = "hours service pricing vehicles"
     personaplex_rag_top_k: int = 8
     personaplex_verify_ssl: bool = True
     # Readiness: off (skip) | tcp (port open) | ws (Moshi /api/chat handshake; loads GPU on server)
